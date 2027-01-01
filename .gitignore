@@ -8,3 +8,6 @@ scaffold/
 infra/.terraform/
 *.tfstate
 *.tfstate.*
+
+# Wrangler local state
+.wrangler/

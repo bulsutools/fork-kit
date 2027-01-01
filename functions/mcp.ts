@@ -8,17 +8,13 @@
 //   get_guide    — full markdown of one guide, identical to the published source
 //   search_docs  — keyword search over the same corpus
 
-interface Guide {
-  slug: string;
-  title: string;
-  description: string;
-  path: string;
-  markdown: string;
-}
-
-interface Env {
-  ASSETS: { fetch: typeof fetch };
-}
+import {
+  loadGuides,
+  searchGuides,
+  summarizeGuide,
+  type Env,
+  type Guide,
+} from "./_lib/wiki";
 
 interface JsonRpcRequest {
   jsonrpc?: string;
@@ -65,18 +61,6 @@ const TOOLS = [
   },
 ];
 
-let guidesPromise: Promise<Guide[]> | null = null;
-
-function loadGuides(env: Env, requestUrl: URL): Promise<Guide[]> {
-  guidesPromise ??= (async () => {
-    const res = await env.ASSETS.fetch(new URL("/mcp/resources.json", requestUrl));
-    if (!res.ok) throw new Error(`resources.json fetch failed: ${res.status}`);
-    const data = (await res.json()) as { guides: Guide[] };
-    return data.guides;
-  })();
-  return guidesPromise;
-}
-
 function textResult(payload: unknown) {
   const text = typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
   return { content: [{ type: "text" as const, text }] };
@@ -89,9 +73,7 @@ function errorResult(message: string) {
 function callTool(name: string, args: Record<string, unknown>, guides: Guide[]) {
   switch (name) {
     case "list_guides":
-      return textResult(
-        guides.map(({ slug, title, description, path }) => ({ slug, title, description, path })),
-      );
+      return textResult(guides.map(summarizeGuide));
 
     case "get_guide": {
       const slug = String(args.slug ?? "").replace(/^\/+|\/+$/g, "");
@@ -109,22 +91,7 @@ function callTool(name: string, args: Record<string, unknown>, guides: Guide[]) 
     case "search_docs": {
       const query = String(args.query ?? "").trim().toLowerCase();
       if (!query) return errorResult("Empty query.");
-      const terms = query.split(/\s+/).filter(Boolean);
-      const matches = guides
-        .map((g) => {
-          const haystack = `${g.title}\n${g.description}\n${g.markdown}`.toLowerCase();
-          const score = terms.reduce((n, t) => n + (haystack.includes(t) ? 1 : 0), 0);
-          return { g, score };
-        })
-        .filter((m) => m.score > 0)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 10)
-        .map(({ g }) => ({
-          slug: g.slug,
-          title: g.title,
-          path: g.path,
-          description: g.description,
-        }));
+      const matches = searchGuides(guides, query);
       return textResult(matches.length ? matches : `No matches for '${query}'.`);
     }
 
