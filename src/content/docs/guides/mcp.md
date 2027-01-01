@@ -20,7 +20,7 @@ The fork wiki is also served over the [Model Context Protocol](https://modelcont
 
 Slugs are the page paths without leading/trailing slashes:
 `guides/new-campus-org`, `guides/room-tba`, `guides/website`,
-`guides/mcp`, `guides/gradesim-data`, `keep-in-sync`, `instances`.
+`guides/mcp`, `guides/data-gathering`, `keep-in-sync`, `instances`.
 
 ## Client config
 
