@@ -1,5 +1,6 @@
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
+import { scalarStarlight } from "@scalar/starlight";
 
 export default defineConfig({
   site: "https://fork.bulsu.tools",
@@ -12,6 +13,14 @@ export default defineConfig({
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/bulsutools" }],
       components: { PageFrame: "./src/components/PageFrame.astro" },
       customCss: ["./src/styles/custom.css"],
+      plugins: [
+        scalarStarlight({
+          pathname: "/api/docs",
+          label: "API Reference",
+          title: "API Reference",
+          configuration: { url: "/openapi.json" },
+        }),
+      ],
       sidebar: [
         { label: "Stand up a campus org", slug: "guides/new-campus-org" },
         { label: "Instances", slug: "instances" },

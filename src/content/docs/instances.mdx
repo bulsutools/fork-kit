@@ -27,4 +27,6 @@ Each entry in `src/data/instances.json` is one line-item object:
 | `status` | `live`, or another value as the deployment state changes |
 
 For machine-readable access, fetch `/api/instances.json` — it returns the same
-registry as JSON.
+registry as JSON. [`/api/instances`](/api/instances) accepts optional `campus`,
+`tool`, and `status` filters, and the full REST API is documented at
+[`/api/docs`](/api/docs).
