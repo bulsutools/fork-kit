@@ -7,9 +7,9 @@ import {
   type Env,
 } from "../../_lib/wiki";
 
-// GET /api/docs — list every wiki page (metadata only).
-// GET /api/docs/:slug — full wiki page (metadata + markdown). Slugs are
-// path-style and may contain slashes, e.g. /api/docs/guides/room-tba.
+// GET /api/wiki — list every wiki page (metadata only).
+// GET /api/wiki/:slug — full wiki page (metadata + markdown). Slugs are
+// path-style and may contain slashes, e.g. /api/wiki/guides/room-tba.
 export async function onRequestGet(context: {
   request: Request;
   env: Env;
@@ -28,7 +28,7 @@ export async function onRequestGet(context: {
   if (!guide) {
     return jsonError(
       404,
-      `Doc '${slug}' not found. GET /api/docs lists available slugs.`,
+      `Doc '${slug}' not found. GET /api/wiki lists available slugs.`,
     );
   }
   return json(guide);

@@ -50,15 +50,15 @@ const spec = {
   },
   servers: [{ url: "https://fork.bulsu.tools", description: "Production" }],
   tags: [
-    { name: "Docs", description: "Fork wiki pages" },
+    { name: "Wiki", description: "Fork wiki pages" },
     { name: "Search", description: "Keyword search over the wiki corpus" },
     { name: "Instances", description: "Campus deployments registry" },
   ],
   paths: {
-    "/api/docs": {
+    "/api/wiki": {
       get: {
-        operationId: "listDocs",
-        tags: ["Docs"],
+        operationId: "listWikiPages",
+        tags: ["Wiki"],
         summary: "List wiki pages",
         description: "Returns metadata for every wiki page (no markdown body).",
         responses: {
@@ -77,10 +77,10 @@ const spec = {
         },
       },
     },
-    "/api/docs/{slug}": {
+    "/api/wiki/{slug}": {
       get: {
-        operationId: "getDoc",
-        tags: ["Docs"],
+        operationId: "getWikiPage",
+        tags: ["Wiki"],
         summary: "Get one wiki page",
         description:
           "Returns one page including its full markdown source. Slugs are path-style and may contain slashes (e.g. `guides/room-tba`).",

@@ -15,7 +15,7 @@ export default defineConfig({
       customCss: ["./src/styles/custom.css"],
       plugins: [
         scalarStarlight({
-          pathname: "/reference",
+          pathname: "/api/docs",
           label: "API Reference",
           title: "API Reference",
           configuration: { url: "/openapi.json" },

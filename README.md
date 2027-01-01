@@ -27,15 +27,15 @@ builds and deploys on push to `main`).
 
 A read-only JSON API is served from the same deployment:
 
-- `GET /api/docs` — list wiki pages (slug, title, description, path)
-- `GET /api/docs/{slug}` — full page including markdown (e.g. `/api/docs/guides/room-tba`)
+- `GET /api/wiki` — list wiki pages (slug, title, description, path)
+- `GET /api/wiki/{slug}` — full page including markdown (e.g. `/api/wiki/guides/room-tba`)
 - `GET /api/search?q=...` — keyword search over the wiki corpus
 - `GET /api/instances?campus=&tool=&status=` — campus instances registry with optional filters
 - `GET /api/instances.json` — unfiltered registry JSON (kept for compatibility)
 - `GET /openapi.json` — OpenAPI 3.1 document describing the API
 
 Interactive API docs are rendered with [Scalar](https://scalar.com) at
-<https://fork.bulsu.tools/reference> (the `@scalar/starlight` plugin injects
+<https://fork.bulsu.tools/api/docs> (the `@scalar/starlight` plugin injects
 the route and sidebar entry from `astro.config.mjs`). The dynamic endpoints are
 Cloudflare Pages Functions in `functions/api/` that share the wiki loader in
 `functions/_lib/wiki.ts` with the MCP server.
