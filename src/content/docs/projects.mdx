@@ -20,8 +20,10 @@ your campus data, and how to deploy it.
 
 **One-click option:** create your repo from the project's template
 (`room-tba-template`, `website-template`) with **Use this template**, then
-`git clone` it. Templates are clean mirrors of upstream `main` with no campus
-config baked in.
+`git clone` it. Templates are genericized starters (Example University /
+campus.tools placeholders, generic importers), not raw mirrors of upstream
+`main`; use them when you want a clean slate, or fork upstream if you want its
+full history and campus-specific importers.
 
 **Fork option:**
 
@@ -44,11 +46,12 @@ matching agent skill lives at `.agents/skills/campus-bootstrap/SKILL.md`.
 
 ```sh
 pnpm install
-pnpm bootstrap --campus acme --tools room-tba,website --dry-run
+pnpm bootstrap --campus acme --tools room-tba,website,gradesim --dry-run
 ```
 
 - `--campus` is the org slug (required); `--name`, `--university`, `--domain`
-  fill the placeholders; `--tools` defaults to `room-tba,website`.
+  fill the placeholders; `--tools` accepts `room-tba`, `website`, `gradesim`
+  and defaults to `room-tba,website`.
 - `--dry-run` prints the full plan with zero side effects. Review it first.
 - Without `--dry-run` it writes `scaffold/<slug>/`: `PLAN.md`, a rendered
   `org-profile/profile/README.md`, per-tool `checklists/<tool>.md` with exact

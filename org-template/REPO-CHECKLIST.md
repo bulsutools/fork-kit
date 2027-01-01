@@ -26,9 +26,17 @@ Run through this for every repo you fork into a campus org. The docs site
 - [ ] `src/data/tools.ts` lists only your tools
 - [ ] `src/lib/site-meta.ts` branded
 - [ ] `public/` assets replaced (screenshots, OG, favicon, brand/)
-- [ ] `astro.config.mjs` `site` updated
+- [ ] `src/lib/site-meta.ts` `SITE_ORIGIN` updated (and `astro.config.mjs` `site` if present)
 - [ ] Deploy target configured (Cloudflare Pages or Vercel) + domain attached
 - [ ] `npm run generate:og` run after rebrand
+
+## gradesim extras
+
+- [ ] Portal adapter replaced in the extension (`extension/src/`); UPLB AMIS removed from permissions/scripts
+- [ ] `src/lib/data/programs-*.json` lists your programs; portal program codes mapped (`alabCode`/`alabProgramId` for ALAB)
+- [ ] Curricula verified one program at a time; keep unverified entries `available: false`
+- [ ] Campus handbook rules (Latin honors/scholar lists/standing, 2.00 grade floor) reflected in shared math/tests
+- [ ] Extension built for Firefox/Chrome/Edge; web app deployed with `GRADESIM_FIX_TOKEN` optional
 
 ## Org-level
 
