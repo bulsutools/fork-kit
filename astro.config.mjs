@@ -27,9 +27,10 @@ export default defineConfig({
         {
           label: "Projects",
           items: [
-            { label: "Fork Room TBA", slug: "guides/room-tba" },
-            { label: "Fork Homepage", slug: "guides/website" },
-            { label: "Speed up data gathering", slug: "guides/data-gathering" },
+            { label: "Overview", slug: "projects" },
+            { label: "Fork Room TBA", slug: "projects/room-tba" },
+            { label: "Fork Homepage", slug: "projects/website" },
+            { label: "Fork GradeSim", slug: "projects/gradesim" },
           ],
         },
         {

@@ -1,10 +1,11 @@
 ---
 title: Stand up a campus org
-description: Create the GitHub org and bootstrap the repo set for a new campus.
+description: Create the GitHub org and set up its infrastructure — profile, domain, and governance.
 ---
 
-Before forking anything, you need an org to hold the forks. [bulsutools](https://github.com/bulsutools)
-is the reference implementation.
+The org holds your forks, sites, and deploy setup. [bulsutools](https://github.com/bulsutools)
+is the reference implementation. Once the org and its infrastructure exist,
+fork the individual projects from the [Projects](/projects/) section.
 
 ## 1. Create the org
 
@@ -34,60 +35,31 @@ repo, edit the placeholders, and push. Fill in:
 - Links to your tools (added as you fork them)
 - Contact/Discord/community links
 
-## 3. Fork the repos
+## 3. Domain and deploy infrastructure
 
-**Fork option:**
-
-```sh
-# website — your org landing page
-gh repo fork uplbtools/website --org <org> --clone=false
-```
-
-Then follow the per-repo guides: [room-tba](room-tba) and
-[website](website).
-
-## 4. Agent path: `pnpm bootstrap`
-
-Prefer letting an agent run the checklist? `scripts/bootstrap-campus.ts` in this
-repo turns `{campus_name, campus_slug, tools[]}` into a ready-to-review scaffold.
-The matching agent skill lives at `.agents/skills/campus-bootstrap/SKILL.md`.
-
-```sh
-pnpm install
-pnpm bootstrap --campus acme --tools room-tba,website --dry-run
-```
-
-- `--campus` is the org slug (required); `--name`, `--university`, `--domain`
-  fill the placeholders; `--tools` defaults to `room-tba,website`.
-- `--dry-run` prints the full plan with zero side effects. Review it first.
-- Without `--dry-run` it writes `scaffold/<slug>/`: `PLAN.md`, a rendered
-  `org-profile/profile/README.md`, per-tool `checklists/<tool>.md` with exact
-  commands, and `STEPS.log`. Re-running overwrites the same files (idempotent).
-- `--execute` additionally runs the `gh` repo commands (org profile repo +
-  forks), skipping repos that already exist. It never creates the GitHub org —
-  step 1 above stays manual, and no repos are created without `--execute`.
-
-Every generated file links back to this guide, the per-tool guides, and
-`org-template/REPO-CHECKLIST.md`.
-
-## 5. Bootstrap checklist
-
-`org-template/REPO-CHECKLIST.md` in this repo is the full per-repo checklist.
-The short version for each fork:
-
-- [ ] Rename repo description (drop "fork of uplbtools/..." once branded)
-- [ ] Update README for your campus
-- [ ] Configure secrets (deploy tokens, `ADMIN_PASSWORD`, `DATABASE_URL`)
-- [ ] Set up deploy (Vercel/Cloudflare Pages) and attach your domain
-- [ ] Enable issues/wiki as needed; add topic tags
-- [ ] Add your org to upstream repos' community links where relevant
-
-## 6. Optional extras
-
-- **Discord bot / community**: uplbtools has `discord-bot` and a Messenger
-  integration. These are UPLB-specific but the pattern ports.
-- **Domain**: buy `you.tools`-style domain, or use `<org>.github.io` /
+- **Domain:** buy a `you.tools`-style domain, or use `<org>.github.io` /
   `<project>.pages.dev` fallbacks while you bootstrap.
-- **TEAM.md / governance**: decide who can merge, who owns data imports, who
+- **Cloudflare account:** one account for the org's Pages projects and Workers.
+  Store deploy credentials as GitHub Actions secrets (`CLOUDFLARE_API_TOKEN`,
+  `CLOUDFLARE_ACCOUNT_ID`) — never in the repo.
+- **DNS plan:** decide subdomains up front, e.g. `room-tba.<domain>`,
+  `gradesim.<domain>`, `fork.<domain>`. Attach each domain when its project is
+  deployed.
+- **Optional Workers:** upstream uses Cloudflare Worker subdomain redirects
+  (e.g. `messenger.uplbtools.me`). Copy the pattern for `app.<domain>`-style
+  redirects if you need them.
+
+## 4. Community and governance
+
+- **Discord bot / community:** uplbtools has `discord-bot` and a Messenger
+  integration. These are UPLB-specific but the pattern ports.
+- **TEAM.md / governance:** decide who can merge, who owns data imports, who
   answers issues. bulsutools runs student-managed; document yours in the org
   profile.
+- **Org settings:** keep member privileges minimal and review who has write
+  access before adding repos.
+
+## Next: fork the projects
+
+Ready for the repos? Head to [Projects](/projects/) — each project guide covers
+forking the repo, replacing campus data, and deploying it.

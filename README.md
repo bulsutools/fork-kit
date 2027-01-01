@@ -30,7 +30,7 @@ the PR for review before merge.
 A read-only JSON API is served from the same deployment:
 
 - `GET /api/wiki` — list wiki pages (slug, title, description, path)
-- `GET /api/wiki/{slug}` — full page including markdown (e.g. `/api/wiki/guides/room-tba`)
+- `GET /api/wiki/{slug}` — full page including markdown (e.g. `/api/wiki/projects/room-tba`)
 - `GET /api/search?q=...` — keyword search over the wiki corpus
 - `GET /api/instances?campus=&tool=&status=` — campus instances registry with optional filters
 - `GET /api/instances.json` — unfiltered registry JSON (kept for compatibility)

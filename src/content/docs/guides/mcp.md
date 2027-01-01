@@ -15,12 +15,13 @@ The fork wiki is also served over the [Model Context Protocol](https://modelcont
 | Tool | Arguments | Returns |
 | --- | --- | --- |
 | `list_guides` | none | Every wiki page: `slug`, `title`, `description`, `path` |
-| `get_guide` | `slug` (e.g. `guides/room-tba`) | The page's full markdown source |
+| `get_guide` | `slug` (e.g. `projects/room-tba`) | The page's full markdown source |
 | `search_docs` | `query` | Up to 10 matching pages, best matches first |
 
 Slugs are the page paths without leading/trailing slashes:
-`guides/new-campus-org`, `guides/room-tba`, `guides/website`,
-`guides/mcp`, `guides/data-gathering`, `keep-in-sync`, `instances`.
+`guides/new-campus-org`, `projects`, `projects/room-tba`,
+`projects/website`, `projects/gradesim`, `guides/mcp`, `keep-in-sync`,
+`instances`.
 
 ## Client config
 

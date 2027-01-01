@@ -1,0 +1,73 @@
+---
+title: Projects
+description: Fork a Campus Tools project for your campus.
+---
+
+Once your org and its infrastructure are ready (see
+[Stand up a campus org](/guides/new-campus-org/)), fork the projects you want
+to run. Each project has its own guide covering what to replace, how to load
+your campus data, and how to deploy it.
+
+## Available projects
+
+| Project | What it is | Guide |
+| --- | --- | --- |
+| Room TBA | Campus map, rooms, class schedules | [Fork Room TBA](/projects/room-tba/) |
+| Homepage | Org landing site | [Fork Homepage](/projects/website/) |
+| GradeSim | Grades, GWA, Latin honors, course planner | [Fork GradeSim](/projects/gradesim/) |
+
+## Fork a repo
+
+**One-click option:** create your repo from the project's template
+(`room-tba-template`, `website-template`) with **Use this template**, then
+`git clone` it. Templates are clean mirrors of upstream `main` with no campus
+config baked in.
+
+**Fork option:**
+
+```sh
+gh repo fork uplbtools/<repo> --org <your-org> --clone=false
+git clone git@github.com:<your-org>/<repo>.git
+cd <repo>
+git remote add upstream git@github.com:uplbtools/<repo>.git
+```
+
+Then follow the per-project guide for the files to change and the deploy
+steps. Keep campus changes in config/data files so
+[keeping forks in sync](/keep-in-sync/) stays painless.
+
+## Agent path: `pnpm bootstrap`
+
+Prefer letting an agent run the checklist? `scripts/bootstrap-campus.ts` turns
+`{campus_name, campus_slug, tools[]}` into a ready-to-review scaffold. The
+matching agent skill lives at `.agents/skills/campus-bootstrap/SKILL.md`.
+
+```sh
+pnpm install
+pnpm bootstrap --campus acme --tools room-tba,website --dry-run
+```
+
+- `--campus` is the org slug (required); `--name`, `--university`, `--domain`
+  fill the placeholders; `--tools` defaults to `room-tba,website`.
+- `--dry-run` prints the full plan with zero side effects. Review it first.
+- Without `--dry-run` it writes `scaffold/<slug>/`: `PLAN.md`, a rendered
+  `org-profile/profile/README.md`, per-tool `checklists/<tool>.md` with exact
+  commands, and `STEPS.log`. Re-running overwrites the same files (idempotent).
+- `--execute` additionally runs the `gh` repo commands (org profile repo +
+  forks), skipping repos that already exist. It never creates the GitHub org —
+  that stays manual (see [Stand up a campus org](/guides/new-campus-org/)).
+
+Every generated file links back to this page, the per-project guides, and
+`org-template/REPO-CHECKLIST.md`.
+
+## Per-repo checklist
+
+`org-template/REPO-CHECKLIST.md` in this repo is the full per-repo checklist.
+The short version for each fork:
+
+- [ ] Rename repo description (drop "fork of uplbtools/..." once branded)
+- [ ] Update README for your campus
+- [ ] Configure secrets (deploy tokens, `ADMIN_PASSWORD`, `DATABASE_URL`)
+- [ ] Set up deploy (Vercel/Cloudflare Pages) and attach your domain
+- [ ] Enable issues/wiki as needed; add topic tags
+- [ ] Add your org to upstream repos' community links where relevant

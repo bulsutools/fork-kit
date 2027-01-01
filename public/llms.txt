@@ -8,11 +8,12 @@ a new campus domain, and keeping forks in sync with upstream.
 
 ## Guides
 
-- [Stand up a campus org](https://fork.bulsu.tools/guides/new-campus-org/): end-to-end bootstrap — create the org, org profile repo, fork the repos, checklist
-- [Fork Room TBA](https://fork.bulsu.tools/guides/room-tba/): fork the classroom finder for your campus, including database and bulk-import steps
-- [Fork Homepage](https://fork.bulsu.tools/guides/website/): fork the org homepage site
+- [Stand up a campus org](https://fork.bulsu.tools/guides/new-campus-org/): create the GitHub org, org profile, domain/DNS, and deploy infrastructure
+- [Projects](https://fork.bulsu.tools/projects/): fork a Campus Tools project for your campus — generic fork steps, bootstrap script, per-repo checklist
+- [Fork Room TBA](https://fork.bulsu.tools/projects/room-tba/): fork the classroom finder for your campus, including database and bulk-import steps
+- [Fork Homepage](https://fork.bulsu.tools/projects/website/): fork the org homepage site
+- [Fork GradeSim](https://fork.bulsu.tools/projects/gradesim/): fork the grades/GWA/planner extension and web app, including fast curriculum data gathering
 - [Keeping forks in sync](https://fork.bulsu.tools/keep-in-sync/): which files are campus config vs upstream, and how to merge upstream changes
-- [Speed up data gathering](https://fork.bulsu.tools/guides/data-gathering/): capture APIs and HARs, cache raw payloads, transform offline — with GradeSim/ALAB SMS examples
 - [MCP server](https://fork.bulsu.tools/guides/mcp/): query this wiki from an AI agent (endpoint, tools, client config)
 
 ## Reference

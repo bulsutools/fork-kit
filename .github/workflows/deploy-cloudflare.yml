@@ -36,12 +36,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           url="https://pr-${PR}.fork-kit.pages.dev"
           marker="<!-- fork-kit-preview -->"
           body="${marker}
           Preview deploy: ${url}
-          Commit: ${GITHUB_SHA::7}"
+          Commit: ${HEAD_SHA::7}"
           id=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" --paginate --jq ".[] | select(.body | contains(\"${marker}\")) | .id" | head -n1)
           if [ -n "$id" ]; then
             gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${id}" -f body="$body" > /dev/null
