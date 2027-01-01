@@ -43,7 +43,10 @@ export function loadGuides(env: Env, requestUrl: URL): Promise<Guide[]> {
     if (!res.ok) throw new Error(`resources.json fetch failed: ${res.status}`);
     const data = (await res.json()) as { guides: Guide[] };
     return data.guides;
-  })();
+  })().catch((err) => {
+    guidesPromise = null;
+    throw err;
+  });
   return guidesPromise;
 }
 
@@ -53,7 +56,10 @@ export function loadInstances(env: Env, requestUrl: URL): Promise<Instance[]> {
     if (!res.ok) throw new Error(`instances.json fetch failed: ${res.status}`);
     const data = (await res.json()) as { instances: Instance[] };
     return data.instances;
-  })();
+  })().catch((err) => {
+    instancesPromise = null;
+    throw err;
+  });
   return instancesPromise;
 }
 

@@ -17,7 +17,15 @@ export async function onRequestGet(context: {
 }): Promise<Response> {
   const raw = context.params.slug ?? [];
   const segments = (Array.isArray(raw) ? raw : [raw]).filter(Boolean);
-  const slug = segments.join("/").replace(/^\/+|\/+$/g, "");
+  let slug: string;
+  try {
+    slug = segments
+      .map((segment) => decodeURIComponent(segment))
+      .join("/")
+      .replace(/^\/+|\/+$/g, "");
+  } catch {
+    return jsonError(400, "Slug contains an invalid percent-encoding.");
+  }
   const guides = await loadGuides(context.env, new URL(context.request.url));
 
   if (!slug) {
