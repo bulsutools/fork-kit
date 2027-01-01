@@ -16,7 +16,7 @@ Run through this for every repo you fork into a campus org. The docs site
 
 - [ ] `.env.local` from `.env.example` with `DATABASE_URL`, `ADMIN_SESSION_SECRET`, `MAPTILER_KEY`
 - [ ] `bun run fork:init` completed (rewrites `src/campus.config.ts`)
-- [ ] UPLB-only files removed/replaced (see `src/content/docs/guides/room-tba.md` table)
+- [ ] UPLB-only files removed/replaced (see `src/content/docs/projects/room-tba.md` table)
 - [ ] `bunx drizzle-kit push` against your Postgres
 - [ ] `bun run seed:sample` smoke test passes
 - [ ] Deployed with `DATABASE_URL` present at build time

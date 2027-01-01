@@ -4,10 +4,10 @@ const guideSummarySchema = {
   type: "object",
   required: ["slug", "title", "description", "path"],
   properties: {
-    slug: { type: "string", example: "guides/room-tba" },
+    slug: { type: "string", example: "projects/room-tba" },
     title: { type: "string", example: "Fork Room TBA" },
     description: { type: "string", example: "Stand up Room TBA for your campus." },
-    path: { type: "string", example: "/guides/room-tba/" },
+    path: { type: "string", example: "/projects/room-tba/" },
   },
 } as const;
 
@@ -83,16 +83,16 @@ const spec = {
         tags: ["Wiki"],
         summary: "Get one wiki page",
         description:
-          "Returns one page including its full markdown source. Slugs are path-style and may contain slashes (e.g. `guides/room-tba`).",
+          "Returns one page including its full markdown source. Slugs are path-style and may contain slashes (e.g. `projects/room-tba`).",
         parameters: [
           {
             name: "slug",
             in: "path",
             required: true,
             allowReserved: true,
-            description: "Doc slug, e.g. `guides/room-tba` or `keep-in-sync`.",
+            description: "Doc slug, e.g. `projects/room-tba` or `keep-in-sync`.",
             schema: { type: "string" },
-            example: "guides/room-tba",
+            example: "projects/room-tba",
           },
         ],
         responses: {

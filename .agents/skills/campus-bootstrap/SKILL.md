@@ -5,7 +5,7 @@ description: Stand up a new campus org's fork scaffold — org profile README, p
 
 # Campus bootstrap
 
-Agent path for `guides/new-campus-org`: the script turns
+Agent path for `projects/`: the script turns
 `{campus_name, campus_slug, tools[]}` into a reviewable scaffold instead of a
 manual checklist walk.
 
@@ -32,4 +32,4 @@ pnpm bootstrap --campus <org-slug> --tools room-tba,website --dry-run
 - Every generated artifact already links back to the fork-kit guide and
   `org-template/REPO-CHECKLIST.md` — keep those links when editing output.
 - After scaffold review, per-tool work follows the linked guides
-  (`fork.bulsu.tools/guides/room-tba/`, `/guides/website/`).
+  (`fork.bulsu.tools/projects/room-tba/`, `/projects/website/`, `/projects/gradesim/`).

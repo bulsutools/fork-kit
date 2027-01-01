@@ -8,8 +8,8 @@ Bootstrap assets for standing up a new campus org from UPLB Tools forks.
 - `org-profile/profile/README.md` — template for the org profile README.
 - `REPO-CHECKLIST.md` — per-repo checklist to run after every fork.
 
-See the docs site (`src/content/docs/guides/new-campus-org.md`) for the full
-walkthrough. Live at <https://fork.bulsu.tools>.
+See the docs site — `src/content/docs/guides/new-campus-org.md` for the org
+setup and `src/content/docs/projects.mdx` for forking — for the full walkthrough. Live at <https://fork.bulsu.tools>.
 
 For a true one-click start, use the GitHub template repos instead of forking:
 [room-tba-template](https://github.com/new?template_name=room-tba-template&template_owner=bulsutools)

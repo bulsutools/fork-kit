@@ -27,13 +27,18 @@ export default defineConfig({
         {
           label: "Projects",
           items: [
-            { label: "Fork Room TBA", slug: "guides/room-tba" },
-            { label: "Fork Homepage", slug: "guides/website" },
+            { label: "Overview", slug: "projects" },
+            { label: "Fork Room TBA", slug: "projects/room-tba" },
+            { label: "Fork Homepage", slug: "projects/website" },
+            { label: "Fork GradeSim", slug: "projects/gradesim" },
           ],
         },
         {
           label: "Reference",
-          items: [{ label: "Keeping forks in sync", slug: "keep-in-sync" }],
+          items: [
+            { label: "Keeping forks in sync", slug: "keep-in-sync" },
+            { label: "MCP server", slug: "guides/mcp" },
+          ],
         },
       ],
     }),
