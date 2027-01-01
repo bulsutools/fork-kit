@@ -12,7 +12,7 @@ a new campus domain, and keeping forks in sync with upstream.
 - [Fork Room TBA](https://fork.bulsu.tools/guides/room-tba/): fork the classroom finder for your campus, including database and bulk-import steps
 - [Fork Homepage](https://fork.bulsu.tools/guides/website/): fork the org homepage site
 - [Keeping forks in sync](https://fork.bulsu.tools/keep-in-sync/): which files are campus config vs upstream, and how to merge upstream changes
-- [Speed up GradeSim data gathering](https://fork.bulsu.tools/guides/gradesim-data/): collect BulSU programs and curricula from ALAB SMS JSON APIs
+- [Speed up data gathering](https://fork.bulsu.tools/guides/data-gathering/): capture APIs and HARs, cache raw payloads, transform offline — with GradeSim/ALAB SMS examples
 - [MCP server](https://fork.bulsu.tools/guides/mcp/): query this wiki from an AI agent (endpoint, tools, client config)
 
 ## Reference

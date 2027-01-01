@@ -12,6 +12,8 @@ jobs:
     permissions:
       contents: read
       deployments: write
+      pull-requests: write
+      issues: write
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
@@ -29,6 +31,23 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           command: pages deploy dist --project-name=fork-kit --branch=pr-${{ github.event.pull_request.number }}
+      - name: Comment preview URL
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          url="https://pr-${PR}.fork-kit.pages.dev"
+          marker="<!-- fork-kit-preview -->"
+          body="${marker}
+          Preview deploy: ${url}
+          Commit: ${GITHUB_SHA::7}"
+          id=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" --paginate --jq ".[] | select(.body | contains(\"${marker}\")) | .id" | head -n1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${id}" -f body="$body" > /dev/null
+          else
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" -f body="$body" > /dev/null
+          fi
       - name: Deploy production
         if: github.ref == 'refs/heads/main'
         uses: cloudflare/wrangler-action@v4

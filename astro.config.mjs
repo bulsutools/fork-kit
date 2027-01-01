@@ -29,7 +29,7 @@ export default defineConfig({
           items: [
             { label: "Fork Room TBA", slug: "guides/room-tba" },
             { label: "Fork Homepage", slug: "guides/website" },
-            { label: "Speed up GradeSim data", slug: "guides/gradesim-data" },
+            { label: "Speed up data gathering", slug: "guides/data-gathering" },
           ],
         },
         {

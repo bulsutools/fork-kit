@@ -21,7 +21,9 @@ pnpm build    # static output in dist/
 ```
 
 Deployed at <https://fork.bulsu.tools> (Cloudflare Pages — GitHub Actions
-builds and deploys on push to `main`).
+builds and deploys on push to `main`). Pull requests get a preview at
+`https://pr-<number>.fork-kit.pages.dev`, and the workflow comments that URL on
+the PR for review before merge.
 
 ## REST API
 
