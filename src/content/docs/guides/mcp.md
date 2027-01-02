@@ -59,8 +59,10 @@ curl -s https://fork.bulsu.tools/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_docs","arguments":{"query":"fork website"}}}'
 ```
 
-`GET https://fork.bulsu.tools/mcp` returns a small JSON description of the
-server (`name`, `protocol`, `endpoint`, `resources`).
+`GET https://fork.bulsu.tools/mcp` returns `405 Method Not Allowed`:
+the server does not expose a standalone SSE stream, so Streamable HTTP
+clients should only use `POST` (clients that poll GET in a loop can exhaust
+the shared Workers/Pages request quota).
 
 ## How it works
 
