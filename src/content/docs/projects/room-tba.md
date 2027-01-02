@@ -34,7 +34,7 @@ schedule routing, events, alias matching, share links, the Drizzle schema.
 | Community links (Discord, Messenger, org) | `src/constants/community-links.ts` |
 | Building/room seed data | `public/room_info.json`, your database |
 | Campus transit routes | `src/constants/jeepney-routes.ts` + `jeepney-geometries.json` |
-| UPLB registrar importers | `scripts/import-amis-classes.ts`, `import-final-exams.ts`, `import-osa-organizations.ts`, `import-campus-office-directory.ts` |
+| UPLB registrar importers | Upstream: `scripts/import-amis-classes.ts`, `import-final-exams.ts`, `import-osa-organizations.ts`, `import-campus-office-directory.ts`. The generic template replaces the portal importer with `scripts/import-portal-classes.ts`; BulSU adds the ALAB bridge (`src/lib/alab-schedule/`, `/api/contributions/alab-schedule`) and `scripts/seed-bulsu-campus.ts` |
 | UPLB wiki page | `src/pages/wiki/section-times.astro` |
 
 ## Prerequisites
@@ -52,7 +52,9 @@ schedule routing, events, alias matching, share links, the Drizzle schema.
 **One-click option:** create your repo from
 [room-tba-template](https://github.com/new?template_name=room-tba-template&template_owner=bulsutools)
 (**Use this template**), then `git clone` it and `git remote add upstream
-git@github.com:uplbtools/room-tba.git` if you want syncs.
+git@github.com:uplbtools/room-tba.git` if you want syncs. The template is a
+genericized starter (Example University, generic portal importer) rather than
+a raw mirror of upstream `main`.
 
 **Fork option:**
 

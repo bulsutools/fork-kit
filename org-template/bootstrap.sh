@@ -44,7 +44,7 @@ sed -e "s/<Org Display Name>/${ORG}/g" \
 rm -rf "$PROFILE_TMP"
 
 # --- fork the products ------------------------------------------------------
-for repo in room-tba website; do
+for repo in room-tba website gradesim gradesim-website; do
   if gh repo view "$ORG/$repo" >/dev/null 2>&1; then
     say "$ORG/$repo already exists, skipping"
   else
@@ -61,5 +61,6 @@ Done. Next steps:
        https://github.com/$ORG/fork-kit  (or https://fork.bulsu.tools)
   2. room-tba: cp .env.example .env.local, bun install, bun run fork:init
   3. website: edit src/data/tools.ts + src/lib/site-meta.ts, npm run dev
-  4. Work through org-template/REPO-CHECKLIST.md for every repo
+  4. gradesim: follow the GradeSim guide (extension adapter + program data + handbook rules)
+  5. Work through org-template/REPO-CHECKLIST.md for every repo
 EOF

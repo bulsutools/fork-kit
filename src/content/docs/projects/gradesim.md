@@ -27,9 +27,11 @@ importers, Wrapped, offline service worker, extension build script and tests.
 | --- | --- |
 | Portal adapter (reads grades/classes) | Extension content/background scripts and API client (`extension/src/`) |
 | Program catalog and curricula | `src/lib/data/programs*.json`, `catalog*.json`, `PROGRAMS`/`COLLEGES` in `src/lib/curriculum.ts` |
+| Portal program-code mapping | `alabCode`/`alabProgramId` fields on catalog entries (BulSU maps 76/79 main-campus programs) |
+| Honors, scholar-list and standing rules | Shared math/tests in `src/lib/grades.ts`, `src/lib/requirements.ts`; use your campus handbook |
 | Branding, copy, legal pages | `src/lib/components/`, `src/routes/{about,install,privacy,terms}/`, extension name/icons/manifests |
 | Deploy config | Cloudflare Pages project, workflow secrets, custom domain |
-| Checklist-fix endpoint | `functions/api/fix.ts` + `GRADESIM_FIX_TOKEN` env var |
+| Checklist-fix endpoint | Upstream `api/fix.ts` (Vercel Function); BulSU ports it to `functions/api/fix.ts` for Cloudflare Pages. Set `GRADESIM_FIX_TOKEN` and point the issue target at your repo |
 
 ## Prerequisites
 
@@ -64,16 +66,39 @@ Load `extension/dist/<browser>/` as an unpacked extension in developer mode.
 
 1. **Portal adapter.** Replace the UPLB AMIS adapter with one for your portal
    (the BulSU fork uses ALAB SMS: `extension/src/alab-content.js`,
-   `alab-curriculum.js`). Keep credentials and grade data in the browser.
+   `alab-curriculum.js`, `schedule.js`). Keep credentials and grade data in
+   the browser. The BulSU store-ready branch also removes the UPLB AMIS host
+   permissions and dead `content.js`.
 2. **Program data.** Add your campus programs and curricula (next section).
    Until a curriculum is verified, show the program as coming soon.
-3. **Branding and tests.** Update names, icons, copy, legal pages, and store
+3. **Handbook rules.** Latin honors, scholar lists (President's/Dean's List vs
+   University/College Scholar) and scholastic standing are campus-specific.
+   The BulSU fork enforces the handbook's 2.00 minimum grade in every subject,
+   15-unit and 75%-unit rules; update the shared math and tests for your campus.
+4. **Branding and tests.** Update names, icons, copy, legal pages, and store
    listings; run `npm run check && npm run lint && npm test && npm run build`.
-4. **Deploy.** Cloudflare Pages: connect the repo, build `npm run build`,
-   output `build/`, add the deploy workflow with `CLOUDFLARE_API_TOKEN` and
-   `CLOUDFLARE_ACCOUNT_ID`, attach `gradesim.<your-domain>`. Set
-   `GRADESIM_FIX_TOKEN` if you want the checklist-fix endpoint enabled;
-   otherwise it falls back to a prefilled GitHub issue.
+5. **Deploy.** Upstream's checklist-fix endpoint is a Vercel Function at
+   `api/fix.ts`. The upstream handler only accepts requests from
+   `https://gradesim.uplb.tools` and files issues in `uplbtools/gradesim`, and
+   the client fallback in `src/lib/components/Planner.svelte` also opens issues
+   in `uplbtools/gradesim`. For a campus fork, update the allowed-origin check
+   in the handler to your deployed domain, point the handler's issue target at
+   your campus repository, and update the fallback issue URL in
+   `Planner.svelte` too; setting `GRADESIM_FIX_TOKEN` alone does not authorize
+   your domain.
+
+   **Vercel:** import the repo (framework preset Astro, build `npm run build`,
+   output `build/`), update the origin/targets above, then add `GRADESIM_FIX_TOKEN`
+   if you want the endpoint enabled; otherwise the app falls back to a
+   prefilled GitHub issue.
+
+   **Cloudflare Pages:** create a Pages project, connect the web app repo,
+   build command `npm run build`, output directory `build/`, and add a deploy
+   workflow with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (see
+   `bulsutools/website`'s workflow). Pages does not serve `api/fix.ts`: port the
+   handler to `functions/api/fix.ts` (the BulSU fork is an example), apply the
+   same origin and issue-target updates, and set `GRADESIM_FIX_TOKEN` only
+   after that. Attach `gradesim.<your-domain>`.
 
 ## Speed up gathering program and curriculum data
 
@@ -90,16 +115,25 @@ fixture.
 
 1. **Capture once.** Open DevTools → Network on the portal, save a HAR of the
    flow, and replay the endpoints from a script with your session token.
-2. **Fetch the whole catalog in one request.** For ALAB SMS,
-   `GET https://alabsms-server.bulsu.edu.ph/api/v1/academic/programs` returns
-   every program with `id`, `code`, `name`, `college`, `campus_id`, `years`,
-   and `classification` (optional params: `campus_id`, `active`). Use it to
-   build the picker catalog and verify provisional codes.
-3. **Fetch a curriculum.** ALAB SMS returns it in
-   `GET /api/v1/enrollment/me`: `registration.curriculum` plus `curriculum`
-   blocks by `{ year_level, term_number }` with `subjects[]` (code, title,
-   units, prerequisites, corequisites, status). The BulSU extension already
-   shapes this: `slimCurriculum` in `extension/src/alab-content.js` and
+2. **Fetch the catalog per campus.** For ALAB SMS,
+   `GET https://alabsms-server.bulsu.edu.ph/api/v1/academic/programs?campus_id=1`
+   returns the active programs for one campus with `id`, `code`, `name`,
+   `college`, `campus_id`, `years`, and `classification`. The real BulSU HAR
+   capture returned 242 main-campus programs across 18 units; external campuses
+   use `campus_id=2..6` and need their own capture. Store the portal code and id
+   on each catalog entry (`alabCode`, `alabProgramId`) instead of guessing from
+   names: BulSU maps 76/79 main-campus programs, leaving `BSBA-ECO`, `BSBA-FM`
+   and `BIT-ELEC` unmapped because ALAB has no unambiguous code for them.
+3. **Fetch a curriculum (one student at a time).** ALAB SMS returns only the
+   logged-in student's curriculum in `GET /api/v1/enrollment/me`:
+   `registration.curriculum` plus `curriculum` blocks by
+   `{ year_level, term_number }` with `subjects[]` (code, title, units,
+   prerequisites, corequisites, status). It is **not** a catalog of every
+   program's curriculum — you need a student account (or registrar export) for
+   each program/curriculum you want to publish. The BulSU capture only has
+   `BSCpE (Revised 2024)` (program id 44, code `BSCPE`); the other 141 catalog
+   entries remain `available: false`. The extension shapes this with
+   `slimCurriculum` in `extension/src/alab-content.js` and
    `alabCourses`/`alabProgram` in `extension/src/alab-curriculum.js`.
 4. **Cache raw, transform offline.** Save raw responses locally (gitignored),
    fetch with a small concurrency cap and one refreshed session, then transform

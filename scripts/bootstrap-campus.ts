@@ -57,7 +57,7 @@ function parseArgs(argv: string[]): Args {
   }
   if (!args.campus) {
     console.error(
-      "usage: pnpm bootstrap --campus <org-slug> [--name <display>] [--university <name>] [--domain <domain>] [--tools room-tba,website] [--out <dir>] [--dry-run] [--execute]",
+      "usage: pnpm bootstrap --campus <org-slug> [--name <display>] [--university <name>] [--domain <domain>] [--tools room-tba,website,gradesim] [--out <dir>] [--dry-run] [--execute]",
     );
     process.exit(2);
   }
@@ -74,10 +74,18 @@ function parseArgs(argv: string[]): Args {
   };
 }
 
+interface ToolRepo {
+  upstream: string;
+  repo: string;
+  template?: string;
+}
+
 interface ToolSpec {
   label: string;
   upstream: string;
-  template: string;
+  template?: string;
+  /** Extra repos for a two-repo project like GradeSim (extension + web app). */
+  extraRepos?: ToolRepo[];
   guide: string;
   repoChecklist: string;
   siteUrl: (a: Args) => string;
@@ -85,11 +93,21 @@ interface ToolSpec {
   deployChecklist: (a: Args) => string[];
 }
 
+function reposFor(tool: string): ToolRepo[] {
+  const spec = TOOLS[tool];
+  const primary: ToolRepo = {
+    upstream: spec.upstream,
+    repo: tool,
+    template: spec.template,
+  };
+  return [primary, ...(spec.extraRepos ?? [])];
+}
+
 const TOOLS: Record<string, ToolSpec> = {
   "room-tba": {
     label: "Room TBA",
     upstream: "uplbtools/room-tba",
-    template: "bulsutools/room-tba-template",
+    template: "room-tba-template",
     guide: `${FORK_KIT}/projects/room-tba/`,
     repoChecklist: `${FORK_KIT_REPO}/blob/main/org-template/REPO-CHECKLIST.md`,
     siteUrl: (a) => `https://room-tba.${a.domain || "TODO-your-domain"}`,
@@ -111,14 +129,14 @@ const TOOLS: Record<string, ToolSpec> = {
   website: {
     label: "Website",
     upstream: "uplbtools/website",
-    template: "bulsutools/website-template",
+    template: "website-template",
     guide: `${FORK_KIT}/projects/website/`,
     repoChecklist: `${FORK_KIT_REPO}/blob/main/org-template/REPO-CHECKLIST.md`,
     siteUrl: (a) => `https://${a.domain || "TODO-your-domain"}`,
     configChecklist: (a) => [
       `Edit \`src/data/tools.ts\` — list only ${a.name} tools.`,
-      `Edit \`src/lib/site-meta.ts\` — site name, description, socials for ${a.name}.`,
-      `Set \`site\` in \`astro.config.mjs\` to ${TOOLS.website.siteUrl(a)}.`,
+      `Edit \`src/lib/site-meta.ts\` — \`SITE_ORIGIN\`, site name, description, socials for ${a.name}.`,
+      `Set \`site\` in \`astro.config.mjs\` too only if your fork keeps that field.`,
       `Replace \`public/\` brand assets (screenshots, OG, favicon, brand/); rewrite README.`,
       `\`npm install && npm run dev\` to preview; \`npm run generate:og\` after rebrand.`,
     ],
@@ -128,6 +146,31 @@ const TOOLS: Record<string, ToolSpec> = {
       `Vercel alternative: import repo, framework preset Astro, defaults work.`,
       `Attach DNS for \`${a.domain || "<domain>"}\` (and \`www\` if wanted) to the Pages/Vercel project.`,
       `Optional: \`public/_redirects\` and \`workers/\` pattern for subdomain redirects.`,
+    ],
+  },
+  gradesim: {
+    label: "GradeSim",
+    upstream: "uplbtools/gradesim",
+    extraRepos: [
+      { upstream: "uplbtools/gradesim-website", repo: "gradesim-website" },
+    ],
+    guide: `${FORK_KIT}/projects/gradesim/`,
+    repoChecklist: `${FORK_KIT_REPO}/blob/main/org-template/REPO-CHECKLIST.md`,
+    siteUrl: (a) => `https://gradesim.${a.domain || "TODO-your-domain"}`,
+    configChecklist: (a) => [
+      `Fork both repos: \`uplbtools/gradesim\` (extension) and \`uplbtools/gradesim-website\` (web app).`,
+      `Replace the portal adapter in \`extension/src/\` (BulSU example: \`alab-content.js\`, \`alab-curriculum.js\`, \`schedule.js\`); keep grades in the browser.`,
+      `Add your campus programs/curricula in \`src/lib/data/programs-*.json\`; map portal codes (BulSU uses \`alabCode\`/\`alabProgramId\`) and keep unverified programs \`available: false\`.`,
+      `Update campus handbook rules in the shared math/tests (Latin honors, scholar lists, standing, minimum grade).`,
+      `Update the checklist-fix endpoint: upstream only allows https://gradesim.uplb.tools and files issues in uplbtools/gradesim; set the allowed origin to your campus domain and point both the handler target and Planner.svelte fallback issue URL at your repo.`,
+      `In \`gradesim-website\`: \`npm install && npm run dev\`. In \`gradesim\`: \`bash extension/build.sh all\` and \`for t in extension/*.test.js; do node "$t"; done\`.`,
+    ],
+    deployChecklist: (a) => [
+      `Canonical web app URL: ${TOOLS.gradesim.siteUrl(a)}`,
+      `Vercel: import the repo (Astro preset, build \`npm run build\`, output \`build/\`). Upstream endpoint \`api/fix.ts\` works only after you update its allowed-origin check to your domain and point the handler and Planner.svelte fallback issue targets at your repo; then set \`GRADESIM_FIX_TOKEN\`.`,
+      `Cloudflare Pages: create a Pages project, connect the web app repo, build \`npm run build\`, output \`build/\`; add deploy workflow secrets \`CLOUDFLARE_API_TOKEN\` + \`CLOUDFLARE_ACCOUNT_ID\`; attach \`gradesim.${a.domain || "<domain>"}\`.`,
+      `Cloudflare Pages does not serve \`api/fix.ts\`; port the handler to \`functions/api/fix.ts\` (see BulSU fork), update the allowed origin and both issue targets, then set \`GRADESIM_FIX_TOKEN\`.`,
+      `Extension: load \`extension/dist/<browser>/\` unpacked; publish to Firefox/Chrome/Edge when ready.`,
     ],
   },
 };
@@ -155,7 +198,7 @@ function renderProfileReadme(a: Args): string {
 function toolChecklist(a: Args, tool: string): string {
   const t = TOOLS[tool];
   const org = a.campus;
-  const repo = tool;
+  const repos = reposFor(tool);
   const lines: string[] = [
     `# ${t.label} fork checklist — ${a.name} (\`${org}\`)`,
     ``,
@@ -164,27 +207,56 @@ function toolChecklist(a: Args, tool: string): string {
     ``,
     `## Repo setup`,
     ``,
-    `Option A — fork upstream:`,
-    "",
-    "```sh",
-    `gh repo fork ${t.upstream} --org ${org} --clone=false`,
-    `git clone git@github.com:${org}/${repo}.git`,
-    "```",
-    ``,
-    `Option B — template repo (clean mirror of upstream main):`,
-    "",
-    `[Use this template](https://github.com/new?template_name=${tool}-template&template_owner=bulsutools)`,
-    "",
-    "```sh",
-    `git clone git@github.com:${org}/${repo}.git`,
-    "```",
-    ``,
-    "Either way, once for syncs:",
-    "",
-    "```sh",
-    `git remote add upstream git@github.com:${t.upstream}.git`,
-    "```",
-    ``,
+  ];
+  if (repos.length === 1) {
+    const r = repos[0];
+    lines.push(
+      `Option A — fork upstream:`,
+      "",
+      "```sh",
+      `gh repo fork ${r.upstream} --org ${org} --clone=false`,
+      `git clone git@github.com:${org}/${r.repo}.git`,
+      `cd ${r.repo}`,
+      `git remote add upstream git@github.com:${r.upstream}.git`,
+      "```",
+      ``,
+    );
+    if (r.template) {
+      lines.push(
+        `Option B — starter template (genericized, replace placeholders):`,
+        "",
+        `[Use this template](https://github.com/new?template_name=${r.template}&template_owner=bulsutools)`,
+        "",
+        "```sh",
+        `git clone git@github.com:${org}/${r.repo}.git`,
+        `cd ${r.repo}`,
+        `git remote add upstream git@github.com:${r.upstream}.git`,
+        "```",
+        ``,
+      );
+    }
+  } else {
+    lines.push(`This project is two repos — fork each into \`${org}\`:`);
+    for (const r of repos) {
+      lines.push(
+        ``,
+        `### \`${r.repo}\``,
+        "",
+        "Run this block in its own shell or subshell so it does not change the next block's directory:",
+        "",
+        "```sh",
+        "(",
+        `  gh repo fork ${r.upstream} --org ${org} --clone=false`,
+        `  git clone git@github.com:${org}/${r.repo}.git`,
+        `  cd ${r.repo}`,
+        `  git remote add upstream git@github.com:${r.upstream}.git`,
+        ")",
+        "```",
+      );
+    }
+    lines.push(``);
+  }
+  lines.push(
     `## Config (${a.name})`,
     "",
     ...t.configChecklist(a).map((s, i) => `${i + 1}. ${s}`),
@@ -193,7 +265,7 @@ function toolChecklist(a: Args, tool: string): string {
     "",
     ...t.deployChecklist(a).map((s, i) => `${i + 1}. ${s}`),
     ``,
-  ];
+  );
   return lines.join("\n");
 }
 
@@ -242,11 +314,18 @@ function buildPlan(a: Args): string {
   ];
   for (const t of tools) {
     const spec = TOOLS[t];
+    const repos = reposFor(t);
     L.push(
       `### ${spec.label} (\`${t}\`)`,
       ``,
-      `- Upstream: ${spec.upstream} · Guide: ${spec.guide}`,
-      `- Template repo (one-click): https://github.com/new?template_name=${t}-template&template_owner=bulsutools`,
+      ...repos.map(
+        (r) =>
+          `- Upstream: ${r.upstream}` +
+          (r.template
+            ? ` · Template (one-click): https://github.com/new?template_name=${r.template}&template_owner=bulsutools`
+            : ""),
+      ),
+      `- Guide: ${spec.guide}`,
       `- Checklist with exact commands: \`checklists/${t}.md\``,
       ``,
     );
@@ -337,12 +416,18 @@ function main() {
     }
     for (const t of tools) {
       const spec = TOOLS[t];
-      if (repoExists(a.campus, t)) {
-        steps.push(`skip: ${a.campus}/${t} already exists`);
-        continue;
+      for (const repo of reposFor(t)) {
+        if (repoExists(a.campus, repo.repo)) {
+          steps.push(`skip: ${a.campus}/${repo.repo} already exists`);
+          continue;
+        }
+        const r = gh(["repo", "fork", repo.upstream, "--org", a.campus, "--clone=false"]);
+        steps.push(
+          r.ok
+            ? `forked ${repo.upstream} -> ${a.campus}/${repo.repo}`
+            : `FAILED fork ${repo.repo}: ${r.out} (fork manually${repo.template ? ` or use template: ${repo.template}` : ""})`,
+        );
       }
-      const r = gh(["repo", "fork", spec.upstream, "--org", a.campus, "--clone=false"]);
-      steps.push(r.ok ? `forked ${spec.upstream} -> ${a.campus}/${t}` : `FAILED fork ${t}: ${r.out} (fork manually or use template: ${spec.template})`);
     }
   } else {
     steps.push("gh commands printed in PLAN.md not run (pass --execute to run them)");

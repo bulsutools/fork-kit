@@ -23,10 +23,10 @@ A live example: [bulsutools/website](https://github.com/bulsutools/website)
 | --- | --- |
 | Tool listings (name, URL, description, screenshot) | `src/data/tools.ts` |
 | Site name, description, socials | `src/lib/site-meta.ts` |
-| Press/team content | `src/data/press.ts`, `src/pages/people.astro`, `src/pages/press.astro` |
-| Legal pages (privacy, terms, transparency) | `src/pages/privacy.astro`, `terms.astro`, `transparency.astro` |
+| Press/team content | `src/data/press.ts`, `src/pages/people.astro`, `src/pages/press.astro` (upstream/template; the BulSU fork dropped press pages) |
+| Legal pages (privacy, terms, transparency) | `src/pages/privacy.astro`, `terms.astro`, `transparency.astro` (upstream/template; BulSU keeps privacy/terms and adds ask/digest) |
 | Brand assets, screenshots, OG image | `public/` (`brand/`, `*-screenshot.png`, `og.png`) |
-| Canonical URL | `astro.config.mjs` `site` |
+| Canonical URL | `src/lib/site-meta.ts` `SITE_ORIGIN` (and `astro.config.mjs` `site` if your fork sets it) |
 | Favicon/icons | `public/favicon*`, `icon-*.png`, `apple-touch-icon.png` |
 
 Also update `README.md` — stack, dev commands, deploy section — so the next
@@ -36,7 +36,8 @@ contributor isn't reading UPLB instructions.
 
 **One-click option:** create your repo from
 [bulsutools/website-template](https://github.com/new?template_name=website-template&template_owner=bulsutools)
-(**Use this template**), then `git clone` it.
+(**Use this template**), then `git clone` it. The template is genericized
+(`campus.tools` / Example University placeholders), not a raw upstream mirror.
 
 **Fork option:**
 
@@ -62,7 +63,7 @@ npm run dev
 
    **Vercel** (what uplbtools uses for `uplbtools.me`):
    - Import the repo, framework preset Astro, defaults work
-   - Add env vars if the site uses any
+   - Add env vars if the site uses any (e.g. `PUBLIC_DIGEST_API_URL` for the BulSU digest page)
 
 3. Optional: `public/_redirects` handles path redirects on Cloudflare Pages;
    `workers/` in the upstream repo holds Cloudflare Worker subdomain redirects

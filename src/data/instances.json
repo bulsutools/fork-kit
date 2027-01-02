@@ -1,6 +1,6 @@
 [
   {
-    "campus": "UPLB (Los Baños)",
+    "campus": "UPLB (Los Ba\u00f1os)",
     "tool": "Org site",
     "domain": "uplb.tools",
     "repo": "uplbtools/website",
@@ -22,6 +22,33 @@
     "tool": "Room TBA",
     "domain": "room-tba.bulsu.tools",
     "repo": "bulsutools/room-tba",
+    "maintainer": "John Carlo Santos",
+    "maintainerUrl": "https://github.com/kuyacarlo",
+    "status": "live"
+  },
+  {
+    "campus": "UPLB (Los Ba\u00f1os)",
+    "tool": "Room TBA",
+    "domain": "room-tba.uplb.tools",
+    "repo": "uplbtools/room-tba",
+    "maintainer": "UPLB Tools",
+    "maintainerUrl": "https://github.com/uplbtools",
+    "status": "live"
+  },
+  {
+    "campus": "UPLB (Los Ba\u00f1os)",
+    "tool": "GradeSim",
+    "domain": "gradesim.uplb.tools",
+    "repo": "uplbtools/gradesim-website",
+    "maintainer": "UPLB Tools",
+    "maintainerUrl": "https://github.com/uplbtools",
+    "status": "live"
+  },
+  {
+    "campus": "BulSU (Malolos)",
+    "tool": "GradeSim",
+    "domain": "gradesim.bulsu.tools",
+    "repo": "bulsutools/gradesim-website",
     "maintainer": "John Carlo Santos",
     "maintainerUrl": "https://github.com/kuyacarlo",
     "status": "live"

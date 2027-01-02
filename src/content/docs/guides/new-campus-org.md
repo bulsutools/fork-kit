@@ -46,8 +46,9 @@ repo, edit the placeholders, and push. Fill in:
   `gradesim.<domain>`, `fork.<domain>`. Attach each domain when its project is
   deployed.
 - **Optional Workers:** upstream uses Cloudflare Worker subdomain redirects
-  (e.g. `messenger.uplbtools.me`). Copy the pattern for `app.<domain>`-style
-  redirects if you need them.
+  (e.g. `messenger.uplbtools.me`); the BulSU fork adds `workers/activity-digest`
+  and `workers/org-mcp`. Copy the pattern for `app.<domain>`-style redirects or
+  an activity digest if you need them.
 
 ## 4. Community and governance
 

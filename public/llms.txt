@@ -2,9 +2,9 @@
 
 > Fork guides and org bootstrap for campus tools — room-tba, website, and friends.
 
-Campus Tools documents how to stand up your own campus org under the BulSU Tools
-ecosystem: forking the Room TBA classroom-finder and the org homepage, wiring up
-a new campus domain, and keeping forks in sync with upstream.
+Campus Tools documents how to stand up your own campus org in the Campus Tools
+ecosystem: forking Room TBA, the org homepage, and GradeSim, wiring up a new
+campus domain, and keeping forks in sync with upstream.
 
 ## Guides
 

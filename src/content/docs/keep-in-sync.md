@@ -11,9 +11,15 @@ confined to files upstream rarely touches.
 **Put your campus identity in config files, not scattered edits.**
 
 - room-tba: `src/campus.config.ts`, `src/lib/site.ts`, `community-links.ts`,
-  `public/room_info.json`, your DB data, your `scripts/import-*.ts`
-- website: `src/data/tools.ts`, `src/lib/site-meta.ts`, `src/data/press.ts`,
-  `public/` assets
+  `public/room_info.json`, your DB data, your `scripts/import-*.ts` / portal
+  bridge (BulSU: `data/bulsu-seed.json`, `scripts/seed-bulsu-campus.ts`,
+  `src/lib/alab-schedule/`)
+- website: `src/data/tools.ts`, `src/lib/site-meta.ts`, `src/data/press.ts`
+  (if your fork keeps it), `public/` assets, and optional workers/pages
+  (`workers/activity-digest/`, `src/lib/ask-corpus.ts` in BulSU)
+- gradesim: `src/lib/data/programs-*.json` (including `alabCode`/
+  `alabProgramId`), `src/lib/curriculum.ts` college/program lists, extension
+  portal adapter (`extension/src/alab-content.js`, `alab-curriculum.js`)
 
 If your changes live there, `git merge upstream/main` stays clean. If you
 edited the map component itself, every sync is a conflict.
@@ -56,5 +62,8 @@ Campus-specific things (your data, your branding) stay in your fork.
 
 - `campus.config.ts` shape changes → re-run `bun run fork:init` or hand-edit
 - Importer format changes → your `import-classes-generic` path is stable;
-  only the UPLB AMIS importer is campus-specific
+  the portal-specific importer is campus-specific (upstream `import-amis-classes.ts`,
+  generic template `import-portal-classes.ts`, BulSU ALAB schedule bridge).
+  For GradeSim, the portal adapter (`alab-content.js`/`alab-curriculum.js`) is
+  the campus-specific seam.
 - Deploy changes → check upstream's `vercel.json` / workflows diff
