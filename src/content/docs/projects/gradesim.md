@@ -31,7 +31,7 @@ importers, Wrapped, offline service worker, extension build script and tests.
 | Honors, scholar-list and standing rules | Shared math/tests in `src/lib/grades.ts`, `src/lib/requirements.ts`; use your campus handbook |
 | Branding, copy, legal pages | `src/lib/components/`, `src/routes/{about,install,privacy,terms}/`, extension name/icons/manifests |
 | Deploy config | Cloudflare Pages project, workflow secrets, custom domain |
-| Checklist-fix endpoint | `functions/api/fix.ts` + `GRADESIM_FIX_TOKEN` env var |
+| Checklist-fix endpoint | Upstream `api/fix.ts` (Vercel Function); BulSU ports it to `functions/api/fix.ts` for Cloudflare Pages. Set `GRADESIM_FIX_TOKEN` and point the issue target at your repo |
 
 ## Prerequisites
 
@@ -77,11 +77,14 @@ Load `extension/dist/<browser>/` as an unpacked extension in developer mode.
    15-unit and 75%-unit rules; update the shared math and tests for your campus.
 4. **Branding and tests.** Update names, icons, copy, legal pages, and store
    listings; run `npm run check && npm run lint && npm test && npm run build`.
-5. **Deploy.** Cloudflare Pages: connect the repo, build `npm run build`,
-   output `build/`, add the deploy workflow with `CLOUDFLARE_API_TOKEN` and
-   `CLOUDFLARE_ACCOUNT_ID`, attach `gradesim.<your-domain>`. Set
-   `GRADESIM_FIX_TOKEN` if you want the checklist-fix endpoint enabled;
-   otherwise it falls back to a prefilled GitHub issue.
+5. **Deploy.** Upstream's checklist-fix endpoint is a Vercel Function at
+   `api/fix.ts`, so Vercel works out of the box. Cloudflare Pages can host the
+   static app (build `npm run build`, output `build/`, secrets
+   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`), but Pages does not serve
+   `api/fix.ts`: port the handler to `functions/api/fix.ts` (the BulSU fork is
+   an example) and point its issue target at your repository. Set
+   `GRADESIM_FIX_TOKEN` only after that; otherwise the app falls back to a
+   prefilled GitHub issue. Attach `gradesim.<your-domain>`.
 
 ## Speed up gathering program and curriculum data
 
