@@ -78,13 +78,27 @@ Load `extension/dist/<browser>/` as an unpacked extension in developer mode.
 4. **Branding and tests.** Update names, icons, copy, legal pages, and store
    listings; run `npm run check && npm run lint && npm test && npm run build`.
 5. **Deploy.** Upstream's checklist-fix endpoint is a Vercel Function at
-   `api/fix.ts`, so Vercel works out of the box. Cloudflare Pages can host the
-   static app (build `npm run build`, output `build/`, secrets
-   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`), but Pages does not serve
-   `api/fix.ts`: port the handler to `functions/api/fix.ts` (the BulSU fork is
-   an example) and point its issue target at your repository. Set
-   `GRADESIM_FIX_TOKEN` only after that; otherwise the app falls back to a
-   prefilled GitHub issue. Attach `gradesim.<your-domain>`.
+   `api/fix.ts`. The upstream handler only accepts requests from
+   `https://gradesim.uplb.tools` and files issues in `uplbtools/gradesim`, and
+   the client fallback in `src/lib/components/Planner.svelte` also opens issues
+   in `uplbtools/gradesim`. For a campus fork, update the allowed-origin check
+   in the handler to your deployed domain, point the handler's issue target at
+   your campus repository, and update the fallback issue URL in
+   `Planner.svelte` too; setting `GRADESIM_FIX_TOKEN` alone does not authorize
+   your domain.
+
+   **Vercel:** import the repo (framework preset Astro, build `npm run build`,
+   output `build/`), update the origin/targets above, then add `GRADESIM_FIX_TOKEN`
+   if you want the endpoint enabled; otherwise the app falls back to a
+   prefilled GitHub issue.
+
+   **Cloudflare Pages:** create a Pages project, connect the web app repo,
+   build command `npm run build`, output directory `build/`, and add a deploy
+   workflow with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (see
+   `bulsutools/website`'s workflow). Pages does not serve `api/fix.ts`: port the
+   handler to `functions/api/fix.ts` (the BulSU fork is an example), apply the
+   same origin and issue-target updates, and set `GRADESIM_FIX_TOKEN` only
+   after that. Attach `gradesim.<your-domain>`.
 
 ## Speed up gathering program and curriculum data
 
